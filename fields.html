@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#16181d;--mute:#5d6470;--line:#e4e6ea;--soft:#f6f7f9;--acc:#1f4fd1;--llm:#c2410c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc)}
+.page{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:56px 0 28px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(30px,4vw,42px);line-height:1.1;font-weight:700;letter-spacing:-.01em;margin:0 0 10px}
+.meta{color:var(--mute);font-size:15px;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:20px;font-size:15px}
+nav a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+nav a:hover{border-color:var(--ink)}
+section{padding:48px 0;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+h2{font-size:26px;line-height:1.2;font-weight:700;margin:0 0 8px}
+h3{font-size:17px;font-weight:600;margin:0 0 10px}
+p{margin:0 0 14px;max-width:70ch}
+.lead{color:var(--mute);margin-bottom:26px}
+code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:.9em}
+
+.pair{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:20px;align-items:start}
+@media(max-width:860px){.pair{grid-template-columns:minmax(0,1fr)}}
+.doc{border:1px solid var(--line);border-radius:6px;padding:18px 20px;font-size:14.5px;line-height:1.55;background:#fff}
+.doc .k{font-size:12px;font-weight:600;color:var(--mute);margin:12px 0 2px}
+.doc .k:first-child{margin-top:0}
+.doc b{font-weight:600}
+.doc .ob{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.tag{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:0 0 8px}
+pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:16px 18px;overflow-x:auto;font:12.5px/1.6 "IBM Plex Mono",ui-monospace,Menlo,monospace;color:var(--ink)}
+pre .c{color:#8a8f99}
+pre .s{color:#0f6b3d}
+pre .n{color:#a0410d}
+.who{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin:10px 0 0}
+.who b{color:var(--ink);font-weight:600}
+.link-row{margin-top:34px;padding:16px 18px;border-left:3px solid var(--acc);background:var(--soft);border-radius:0 6px 6px 0}
+.link-row p{margin:0;max-width:none}
+
+.frame{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.frame{display:block}.frame img{display:block;width:100%;height:auto}
+.actions{display:flex;flex-wrap:wrap;gap:10px 20px;margin:12px 0 0;font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 36px;margin-top:30px}
+.step{padding:14px 0;border-top:1px solid var(--line)}
+.step h3{margin:0 0 4px;font-size:16px}
+.step p{margin:0;font-size:15px;color:#2f343c}
+.llm{color:var(--llm);font-weight:600}
+
+.formula{margin:8px 0 22px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);border-bottom:1px solid var(--ink);padding:8px 14px 8px 0}
+td{border-bottom:1px solid var(--line);padding:9px 14px 9px 0;vertical-align:top}
+td.r,th.r{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.note{font-size:13px;color:var(--mute);margin-top:10px;max-width:none}
+footer{padding:28px 0 56px;font-size:13px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <h1>Data model</h1>
+  <p class="meta">Nine Postgres tables behind the candidate and job records. <a href="index.html">← System design</a></p>
+</header>
+<section>
+  <a class="frame" href="https://app.diagrams.net/?title=Elip%20matching%20data%20model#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"><img src="data-model.png" width="3360" height="1620" alt="ER diagram: profiles has many experiences, profile_skills, verdicts and matches; jobs has many job_skills and matches; skill_list is shared by profile_skills and job_skills; role_groups is shared by jobs and verdicts."></a>
+  <div class="actions"><a href="https://app.diagrams.net/?title=Elip%20matching%20data%20model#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">Open the editable canvas in draw.io</a><a href="data-model.drawio" download>Download the .drawio file</a></div>
+  <div class="steps">
+    <div class="step"><h3>Candidate side</h3><p>A profile has many experiences and many skills. Each skill row points to the experience that proves it.</p></div>
+    <div class="step"><h3>Job side</h3><p>A job has many skills, each marked must or nice, with a weight and an optional deal-breaker flag.</p></div>
+    <div class="step"><h3>Shared lists</h3><p>Both sides use one skill list, so “Postgres” on a resume and “PostgreSQL” in a job become the same skill, and one set of role groups.</p></div>
+    <div class="step"><h3>Verdicts</h3><p>One row per candidate, role group and profile version. A new resume version makes the old verdicts stale.</p></div>
+    <div class="step"><h3>Matches</h3><p>One row per job and candidate that passed matching, with the scores and a status that moves from new to emailed.</p></div>
+  </div>
+</section>
+<footer>Types are Postgres; <code>vector(1024)</code> comes from pgvector.</footer>
+</div>
+</body>
+</html>
