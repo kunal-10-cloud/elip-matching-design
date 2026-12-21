@@ -62,6 +62,22 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .note{font-size:13px;color:var(--mute);margin-top:10px;max-width:none}
 footer{padding:28px 0 56px;font-size:13px;color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}}
+
+.flow{max-width:760px;margin-top:8px}
+.fbox{position:relative;border:1px solid var(--line);border-radius:6px;padding:12px 16px 12px 48px;font-size:15px;background:#fff}
+.fn{position:absolute;left:14px;top:11px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center}
+.fnum{float:right;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13.5px;color:var(--acc);font-weight:500}
+.fend{border-color:var(--acc)}
+.farrow{text-align:center;color:var(--mute);line-height:1;padding:6px 0}
+.buckets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media(max-width:700px){.buckets{grid-template-columns:repeat(2,minmax(0,1fr))}.fnum{float:none;display:block;margin-top:4px}}
+.bk{border:1px solid var(--line);border-radius:6px;padding:10px;text-align:center;font-size:12px;line-height:1.35}
+.bk code{display:block;font-size:11.5px}
+.bk b{display:block;font-size:20px;margin:4px 0 2px}
+.bk span{color:var(--mute)}
+.bk.in{border:1.5px solid var(--acc);background:#f3f6fe}
+.bk.out{opacity:.5}
+.fcap{font-size:14px;color:var(--mute);margin:10px 0 0;max-width:none}
 </style>
 </head>
 <body>
@@ -70,7 +86,7 @@ footer{padding:28px 0 56px;font-size:13px;color:var(--mute)}
 <header>
   <h1>Matching system design</h1>
   <p class="meta">How candidate and job profiles are ingested and stored, and how jobs are matched, ranked and sent to each candidate.</p>
-  <nav><a href="#profile">Candidate profile</a><a href="#job">Job profile</a><a href="#model">Data model</a><a href="#arch">Architecture</a><a href="#rank">Ranking and email</a></nav>
+  <nav><a href="#profile">Candidate profile</a><a href="#job">Job profile</a><a href="#model">Data model</a><a href="#arch">Architecture</a><a href="#rank">Ranking and email</a><a href="#scale">Matching at scale</a></nav>
 </header>
 
 <section id="profile">
@@ -223,6 +239,32 @@ final_score  = skill_score
   "notes": ["Docker and AWS listed without evidence"],
   "status": "new" }                      // becomes "emailed" once sent</pre>
   <p class="note">Score weights are starting values, to be tuned on clicks, applications and recruiter shortlists.</p>
+</section>
+
+<section id="scale">
+  <h2>Matching at scale</h2>
+  <p class="lead">A role group is a role plus a level, such as <code>backend.entry</code>. A candidate belongs to every group from their target roles and from the roles on their resume, minus the roles they excluded. A job is matched only against candidates in its group.</p>
+
+  <div class="flow">
+    <div class="fbox"><span class="fn">1</span><b>1,000 jobs scraped today</b>, each placed in one role group</div>
+    <div class="farrow">↓</div>
+    <div class="buckets">
+      <div class="bk in"><code>backend.entry</code><b>220</b><span>target role</span></div>
+      <div class="bk in"><code>ml.entry</code><b>90</b><span>target role</span></div>
+      <div class="bk in"><code>product.entry</code><b>60</b><span>from resume</span></div>
+      <div class="bk out"><code>backend.senior</code><b>250</b><span>wrong level</span></div>
+      <div class="bk out"><code>frontend.entry</code><b>380</b><span>not in profile</span></div>
+    </div>
+    <p class="fcap">Aisha: wants backend and ML, interned in product engineering, excluded management. Her groups hold <b>370</b> jobs; the other 630 are never compared with her.</p>
+    <div class="farrow">↓</div>
+    <div class="fbox"><span class="fn">2</span><b>Preferences</b> — city, CTC, graduation year, joining date <span class="fnum">370 → 140</span></div>
+    <div class="farrow">↓</div>
+    <div class="fbox"><span class="fn">3</span><b>Deal-breakers</b> — drop jobs needing a skill she lacks <span class="fnum">140 → 95</span></div>
+    <div class="farrow">↓</div>
+    <div class="fbox"><span class="fn">4</span><b>Score and rank</b> — skill score + stored verdict, sorted <span class="fnum">95 ranked</span></div>
+    <div class="farrow">↓</div>
+    <div class="fbox fend"><span class="fn">5</span><b>Email the top 3</b></div>
+  </div>
 </section>
 
 <footer>Candidate and company are fictional examples.</footer>
