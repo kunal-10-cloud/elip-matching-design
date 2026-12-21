@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile storage and matching</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#ececec);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#e2e2e2,#2b2b2b);--soft:light-dark(#f5f5f4,#171717);--acc:#e4002b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{border-top:8px solid var(--ink);padding-bottom:24px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800;font-stretch:112%;margin:0 0 12px}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;font-weight:800;font-stretch:108%;margin:0 0 8px}
+h3{font-size:19px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}
+.mute{color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:20px;font-size:15px}
+nav a{color:var(--ink)}
+section+section{border-top:1px solid var(--line)}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+
+/* relationship diagram */
+.map{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:24px 0 32px}
+.box{border:2px solid var(--ink);padding:10px 14px;font-weight:700;background:var(--bg)}
+.box small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.arrow{color:var(--mute);font-size:14px}
+.kids{display:flex;flex-direction:column;gap:10px}
+
+.tbl{margin:8px 0 36px}
+.tbl>h3{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.tbl>h3 span{font-weight:400;font-size:15px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}
+th{text-align:left;font-weight:700;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:top}
+td:first-child{white-space:nowrap}
+.by{font-size:14px}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+
+.helpers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0;border-top:2px solid var(--ink);margin-top:8px}
+.helpers div{padding:14px 16px 14px 0;border-bottom:1px solid var(--line)}
+.helpers b{display:block}
+
+/* example cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:24px;margin-top:24px}
+.card{border:2px solid var(--ink);background:var(--bg)}
+.card>header{padding:16px 18px;background:var(--soft);border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.card>header h3{font-size:22px;font-stretch:108%}
+.rg{display:inline-block;border:2px solid var(--acc);color:var(--acc);font:700 14px/1 ui-monospace,Menlo,monospace;padding:6px 8px;white-space:nowrap}
+.grp{padding:14px 18px;border-bottom:1px solid var(--line)}
+.grp:last-child{border-bottom:0}
+.grp h4{margin:0 0 8px;font-size:14px;color:var(--mute);font-weight:600}
+dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:4px 12px;margin:0;font-size:15px}
+dt{color:var(--mute)}
+dd{margin:0}
+.sk{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 3em;gap:6px 10px;align-items:center;font-size:15px}
+.bar{height:8px;background:var(--line)}
+.bar i{display:block;height:100%;background:var(--ink)}
+.sk .src{grid-column:2/4;font-size:13px;color:var(--mute);margin:-4px 0 4px}
+.js{width:100%;font-size:15px;margin:0}
+.js td,.js th{padding:6px 8px 6px 0}
+.db{color:var(--acc);font-weight:700}
+.sum{font-size:15px;margin:0}
+.link{margin-top:24px;padding:16px 18px;border-left:4px solid var(--acc);background:var(--soft);max-width:none}
+.small{font-size:13px;color:var(--mute);margin-top:16px}
+
+@media(max-width:600px){table{font-size:13px}td:first-child{white-space:normal}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+  <h1>Profile storage and matching</h1>
+  <p class="mute">How candidate profiles and job descriptions are stored, so each is read by an LLM once and matched cheaply after that.</p>
+  <nav class="scroll"><a href="#profile">Profile storage</a><a href="#job">Job storage</a><a href="#example">Example cards</a></nav>
+</div></header>
+
+<section class="band" id="profile"><div class="wrap">
+  <h2>Candidate profile</h2>
+  <p>One person is stored across three linked tables: their preferences and summary once, and one row for each experience and each skill.</p>
+  <div class="map">
+    <div class="box">Profiles<small>1 row per candidate</small></div>
+    <span class="arrow">has many</span>
+    <div class="kids">
+      <div class="box">Experiences<small>1 row per job, internship, project</small></div>
+      <div class="box">Profile skills<small>1 row per skill, with proof and strength</small></div>
+    </div>
+  </div>
+
+  <div class="tbl"><h3>Profiles <span>preferences, level, education, summary</span></h3><div data-t="profiles"></div></div>
+  <div class="tbl"><h3>Experiences <span>where the work happened</span></h3><div data-t="exp"></div></div>
+  <div class="tbl"><h3>Profile skills <span>what they can do, and how well it is proven</span></h3><div data-t="pskills"></div>
+    <p class="note">Strength = proof × recency. Proof: full-time 1.0 · internship 0.8 · project 0.6 · course 0.3 · listed only 0.1. Recency: last year 1.0 · 1–3 years 0.7 · older 0.4.</p>
+  </div>
+</div></section>
+
+<section class="band" id="job"><div class="wrap">
+  <h2>Job description</h2>
+  <p>Each job is stored once, however many boards it was found on, with one row for every skill it asks for.</p>
+  <div class="map">
+    <div class="box">Jobs<small>1 row per unique job</small></div>
+    <span class="arrow">has many</span>
+    <div class="box">Job skills<small>1 row per skill, must or nice</small></div>
+    <span class="arrow">belongs to</span>
+    <div class="box">Role group<small>role + level, e.g. backend.entry</small></div>
+  </div>
+
+  <div class="tbl"><h3>Jobs <span>role, eligibility rules, summary</span></h3><div data-t="jobs"></div></div>
+  <div class="tbl"><h3>Job skills <span>what the job needs, and what is non-negotiable</span></h3><div data-t="jskills"></div></div>
+
+  <h3>Supporting tables</h3>
+  <div class="helpers">
+    <div><b>Role groups</b>One row per role + level (e.g. <code>backend.entry</code>). Holds the group card the LLM judges against.</div>
+    <div><b>Verdicts</b>One row per candidate × role group: strong / ok / weak / no, with reasons. Reused for every job in the group.</div>
+    <div><b>Matches</b>One row per job × candidate that passed the checks: score, notes, status. Screens, digest and recruiter lists read from here.</div>
+    <div><b>Skill list</b>Standard skill names, aliases (PostgreSQL → SQL), close skills (FastAPI ≈ Django) and category.</div>
+  </div>
+</div></section>
+
+<section class="band" id="example"><div class="wrap">
+  <h2>Example: one profile, one job</h2>
+  <p>What the two cards look like once stored. Both fall in the same role group, so a single saved verdict covers this job and every other job in that group.</p>
+
+  <div class="cards">
+    <article class="card">
+      <header><div><h3>Rohan Mehta</h3><span class="mute">Candidate profile · version 3</span></div><span class="rg">backend.entry</span></header>
+      <div class="grp"><h4>Wants (from onboarding)</h4><dl>
+        <dt>Target roles</dt><dd>1. Backend · 2. ML</dd>
+        <dt>Excluded</dt><dd>Sales, Marketing</dd>
+        <dt>Location</dt><dd>Pune, Bangalore · remote OK</dd>
+        <dt>Work mode</dt><dd>Hybrid, Remote</dd>
+        <dt>Expected CTC</dt><dd>₹8 LPA</dd>
+        <dt>Notice</dt><dd>0 days</dd>
+      </dl></div>
+      <div class="grp"><h4>Is</h4><dl>
+        <dt>Level</dt><dd>Entry (confirmed)</dd>
+        <dt>Experience</dt><dd>Internships 8 mo · full-time 0</dd>
+        <dt>By role</dt><dd>Backend 6 mo · Marketing 2 mo</dd>
+        <dt>Education</dt><dd>B.Tech CSE · 2025 · 77% · backlogs unknown</dd>
+      </dl></div>
+      <div class="grp"><h4>Experiences</h4><dl>
+        <dt>PayLoop</dt><dd>Backend Intern · internship · Jan–Jun 2025 · 6 mo</dd>
+        <dt>BrandBox</dt><dd>Marketing Intern · internship · May–Jun 2024 · 2 mo</dd>
+        <dt>Own</dt><dd>LangChain chatbot · project · 300 users</dd>
+      </dl></div>
+      <div class="grp"><h4>Skills, by strength</h4><div class="sk" id="sk"></div></div>
+      <div class="grp"><h4>Summary (read by the LLM judge)</h4><p class="sum">Entry-level backend engineer, 2025 CS graduate. Six-month fintech internship building payment APIs in Python/FastAPI on PostgreSQL; shipped a LangChain chatbot used by 300 students. Wants backend, open to ML. Cloud and DevOps skills listed but unproven.</p></div>
+      <div class="grp"><h4>Flags</h4><dl><dt>Warnings</dt><dd>5 of 11 listed skills have no proof</dd><dt>Fingerprint</dt><dd>vector, from the summary</dd></dl></div>
+    </article>
+
+    <article class="card">
+      <header><div><h3>FinStack · Backend Engineer</h3><span class="mute">Job description · live</span></div><span class="rg">backend.entry</span></header>
+      <div class="grp"><h4>Role</h4><dl>
+        <dt>Role / level</dt><dd>Backend · Entry</dd>
+        <dt>Dedupe key</dt><dd><code>finstack|backend engineer|bangalore</code></dd>
+        <dt>Found on</dt><dd>2 boards, stored once</dd>
+      </dl></div>
+      <div class="grp"><h4>Eligibility rules</h4><dl>
+        <dt>Location</dt><dd>Bangalore · Hybrid</dd>
+        <dt>CTC</dt><dd>₹7–10 LPA</dd>
+        <dt>Batch</dt><dd>2024, 2025</dd>
+        <dt>Degree</dt><dd>B.Tech · CS, IT</dd>
+        <dt>Joining by</dt><dd>July 2025</dd>
+      </dl></div>
+      <div class="grp"><h4>Skills</h4>
+        <div class="scroll"><table class="js"><thead><tr><th>Skill</th><th>Need</th><th>Weight</th><th>Deal-breaker</th></tr></thead><tbody id="js"></tbody></table></div>
+        <p class="note">Django and FastAPI share an any-of group: either one satisfies it.</p>
+      </div>
+      <div class="grp"><h4>Summary</h4><p class="sum">Entry-level backend role at a fintech, building Python (Django/FastAPI) REST APIs on SQL. Docker and AWS are a plus.</p></div>
+      <div class="grp"><h4>Flags</h4><dl><dt>Status</dt><dd>Live · expires in 30 days</dd><dt>Fingerprint</dt><dd>vector, from the summary</dd></dl></div>
+    </article>
+  </div>
+
+  <p class="link"><b>Shared role group: <code>backend.entry</code>.</b> The saved verdict "Rohan × backend.entry: strong" applies to FinStack and to every other job in the group. What differs per job (city, pay, the Python deal-breaker, skill score) is checked in the database at no LLM cost.</p>
+  <p class="small">Candidate and company are fictional examples.</p>
+</div></section>
+
+<script>
+{
+const T={
+profiles:[
+ ['profile_id','id','Code','Links the three tables'],
+ ['resume_hash','text','Code','Same file uploaded again: skip the LLM read'],
+ ['profile_version','number','Code','Goes up on every change; older verdicts are ignored'],
+ ['target_roles','ranked list of roles','User','Where they want to go, which the resume cannot show'],
+ ['excluded_roles','list of roles','User','Hard exclusions'],
+ ['cities · remote_ok · work_modes','list · yes/no · list','User','Location rules'],
+ ['expected_ctc · current_ctc','decimal or blank','User','Pay rule; blank means unknown, not zero'],
+ ['notice_days','number or blank','User','Start-date rule'],
+ ['level','intern / entry / mid / senior / lead','LLM suggests, code checks, user confirms','Level match'],
+ ['fulltime_months · internship_months','number','Code','Summed from experiences'],
+ ['months_by_role','role → months','Code','Main field vs short side stints'],
+ ['degree · branch · grad_year · score_pct · backlogs','choice · number · decimal · blank','LLM reads, code standardises','Eligibility rules (CGPA converted to %)'],
+ ['highlights','list of text','LLM','What sets them apart'],
+ ['warnings','list of text','Code','Cautions for the judge, never an auto-reject'],
+ ['summary','text, ~80 words','LLM, from the cleaned card','What the LLM judge reads instead of the resume'],
+ ['fingerprint','vector (~1024)','Embedding model','Supporting similarity signal']],
+exp:[
+ ['company · title','text','LLM','As written on the resume'],
+ ['type','full-time / internship / freelance / project','LLM','Sets the level of proof'],
+ ['role','choice from role list','LLM','Feeds months_by_role'],
+ ['start · end','date','LLM reads, code standardises','Duration and recency'],
+ ['months','number','Code','Overlapping periods merged']],
+pskills:[
+ ['skill_id','from skill list','Code','PostgreSQL and Postgres both become sql'],
+ ['raw_name','text','LLM','As written, kept for checking'],
+ ['proof','job / internship / project / course / listed','LLM','Strongest evidence found'],
+ ['from_experience','link or blank','LLM','Which experience proves it'],
+ ['last_used','date','Code','From that experience’s end date'],
+ ['strength','decimal 0–1','Code','proof × recency; used in the skill score'],
+ ['quote','text','LLM','Resume line shown as evidence']],
+jobs:[
+ ['job_id','id','Code','Links job skills'],
+ ['source_links','list of links','Code','Every board the job was found on'],
+ ['dedupe_key','text, unique','Code','company | title | city; a repeat adds a link instead of a new job'],
+ ['company · title','text','LLM','Display'],
+ ['role · level','choice','LLM, or recruiter form','Role and level match'],
+ ['role_group','text','Code','role.level, e.g. backend.entry'],
+ ['cities · work_mode','list · choice','LLM reads, code standardises','Location rule'],
+ ['ctc_min · ctc_max','decimal or blank','LLM','Pay rule; blank passes'],
+ ['batch_years · degrees · branches','lists','LLM','Eligibility rules'],
+ ['joining_by','date or blank','LLM','Start-date rule'],
+ ['posted_on · expires_on','date','Code','Expired jobs stop matching'],
+ ['status','live / expired / suspicious','Code','Only live jobs are matched'],
+ ['summary','text','LLM','Read in the recruiter-side final check'],
+ ['fingerprint','vector (~1024)','Embedding model','Supporting similarity signal']],
+jskills:[
+ ['skill_id','from skill list','Code','Standard name'],
+ ['raw_name','text','LLM','As written'],
+ ['need','must / nice','LLM, or recruiter form','How much the job cares'],
+ ['weight','number','Code','must = 3, nice = 1; used in the skill score'],
+ ['any_of_group','number or blank','LLM','“Django or FastAPI”: either one counts'],
+ ['deal_breaker','yes / no','Recruiter, or LLM and rule agree','The only skill field that can drop a candidate'],
+ ['deal_breaker_source','recruiter / agreed / none','Code','Where the label came from']]
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const table=rows=>'<div class="scroll"><table class="stack"><thead><tr><th>Field</th><th>Type</th><th>Filled by</th><th>Purpose</th></tr></thead><tbody>'+
+  rows.map(r=>'<tr><td><code>'+esc(r[0])+'</code></td><td>'+esc(r[1])+'</td><td class="by">'+esc(r[2])+'</td><td>'+esc(r[3])+'</td></tr>').join('')+'</tbody></table></div>';
+document.querySelectorAll('[data-t]').forEach(el=>{el.innerHTML=table(T[el.dataset.t])});
+
+const SK=[
+ ['Python',0.8,'internship · PayLoop · 2025'],['FastAPI',0.8,'internship · PayLoop · 2025'],
+ ['SQL',0.8,'internship · “used PostgreSQL”'],['REST APIs',0.8,'internship · PayLoop · 2025'],
+ ['LangChain',0.6,'project · chatbot, 300 users'],['SEO',0.56,'internship · BrandBox · 2024'],
+ ['Docker, K8s, AWS, Terraform, React, ML',0.1,'listed only, no proof']];
+document.getElementById('sk').innerHTML=SK.map(([n,s,src])=>
+ '<span>'+esc(n)+'</span><span class="bar"><i style="width:'+(s*100)+'%"></i></span><span>'+s.toFixed(2)+'</span><span class="src">'+esc(src)+'</span>').join('');
+
+const JS=[['Python','must',3,true],['SQL','must',3,false],['REST APIs','must',3,false],['Django / FastAPI','must',3,false],['Docker','nice',1,false],['AWS','nice',1,false]];
+document.getElementById('js').innerHTML=JS.map(([n,need,w,d])=>
+ '<tr><td>'+esc(n)+'</td><td>'+need+'</td><td>'+w+'</td><td'+(d?' class="db">Yes':'>No')+'</td></tr>').join('');
+}
+</script>
+</body>
+</html>
