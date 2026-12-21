@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Matching system design</title>
+<title>ELIP – Profile Matching System</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -78,14 +78,18 @@ footer{padding:28px 0 56px;font-size:13px;color:var(--mute)}
 .bk.in{border:1.5px solid var(--acc);background:#f3f6fe}
 .bk.out{opacity:.5}
 .fcap{font-size:14px;color:var(--mute);margin:10px 0 0;max-width:none}
+.walk{margin:14px 0 0;font-size:15px;font-weight:600}
+.walk a{text-decoration:none;border:1px solid var(--acc);border-radius:6px;padding:7px 14px;display:inline-block}
+.walk a:hover{background:#f3f6fe}
 </style>
 </head>
 <body>
 <div class="page">
 
 <header>
-  <h1>Matching system design</h1>
+  <h1>ELIP – Profile Matching System</h1>
   <p class="meta">How candidate and job profiles are ingested and stored, and how jobs are matched, ranked and sent to each candidate.</p>
+  <p class="walk"><a href="https://drive.google.com/file/d/1BTBDYf0TzWjkQo57eSntvmzO813KuNHR/view?usp=sharing" target="_blank" rel="noopener">▶ Watch the walkthrough</a></p>
   <nav><a href="#profile">Candidate profile</a><a href="#job">Job profile</a><a href="#model">Data model</a><a href="#arch">Architecture</a><a href="#rank">Ranking and email</a><a href="#scale">Matching at scale</a></nav>
 </header>
 
