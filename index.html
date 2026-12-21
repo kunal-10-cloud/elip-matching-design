@@ -118,7 +118,7 @@ footer{padding:28px 0 56px;font-size:13px;color:var(--mute)}
     "cities": ["pune", "bangalore"], "remote_ok": true,
     "expected_ctc_lpa": 8, "notice_days": 0
   },
-  "experience": {                        // code, from the rows below
+  "experience_summary": {                // code, from experiences below
     "internship_months": 8, "fulltime_months": 0,
     "months_by_role": { "backend": 6, "marketing": 2 }
   },
@@ -126,8 +126,10 @@ footer{padding:28px 0 56px;font-size:13px;color:var(--mute)}
                  "grad_year": 2025, "score_pct": 77, "backlogs": null },
   "experiences": [                       // LLM
     { "company": "PayLoop",  "type": "internship", "role": "backend",   "months": 6 },
-    { "company": "BrandBox", "type": "internship", "role": "marketing", "months": 2 },
-    { "title": "Campus notice chatbot", "type": "project", "role": "ml" }
+    { "company": "BrandBox", "type": "internship", "role": "marketing", "months": 2 }
+  ],
+  "projects": [                          // LLM · not counted as work months
+    { "title": "Campus notice chatbot", "role": "ml", "skills": ["langchain", "python"] }
   ],
   "skills": [                            // strength = proof × recency (code)
     { "skill_id": "python",    "proof": "internship", "strength": 0.8,
